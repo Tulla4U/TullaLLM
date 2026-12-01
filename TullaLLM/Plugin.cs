@@ -43,7 +43,7 @@ public sealed class Plugin : IDalamudPlugin
         ConfigWindow = new ConfigWindow(this, AnswerBot);
         TranslationConfigWindow = new TranslationConfigWindow(Configuration);
 
-        Translator = new TranslationHook(Configuration.TranslationConfig, chatInteractor, "Undefined");
+        Translator = new TranslationHook(Configuration.TranslationConfig, chatInteractor);
 
         WindowSystem.AddWindow(ConfigWindow);
         WindowSystem.AddWindow(TranslationConfigWindow);

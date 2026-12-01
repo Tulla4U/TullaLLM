@@ -36,19 +36,24 @@ public class TranslationConfigWindow : Window, IDisposable
             configuration.Save();
         }
 
-        var languageOptions = typeof(Language).GetEnumNames();
-
-        var incomingLanguage = languageOptions.IndexOf(translateConfig.IncomingLanguage.ToString());
-        if (ImGui.Combo("Translate incoming to", ref incomingLanguage, languageOptions) && Enum.TryParse(languageOptions[incomingLanguage], out Language selectedIncomingLanguage))
+        var incomingLanguage = translateConfig.IncomingLanguage;
+        if (ImGui.InputText("Translate incoming to", ref incomingLanguage) )
         {
-            translateConfig.IncomingLanguage = selectedIncomingLanguage;
+            translateConfig.IncomingLanguage = incomingLanguage;
             configuration.Save();
         }
         
-        var outgoingLanguage = languageOptions.IndexOf(translateConfig.OutgoingLanguage.ToString());
-        if (ImGui.Combo("Translate outgoing to", ref outgoingLanguage, languageOptions) && Enum.TryParse(languageOptions[outgoingLanguage], out Language selectedOutgoingLanguage))
+        var outgoingLanguage = translateConfig.OutgoingLanguage;
+        if (ImGui.InputText("Translate outgoing to", ref outgoingLanguage))
         {
-            translateConfig.OutgoingLanguage = selectedOutgoingLanguage;
+            translateConfig.OutgoingLanguage = outgoingLanguage;
+            configuration.Save();
+        }
+
+        var autoTranslateIncoming = configuration.TranslationConfig.AlwaysTranslateIncomingMessages;
+        if (ImGui.Checkbox("Auto translate incoming messages", ref autoTranslateIncoming))
+        {
+            configuration.TranslationConfig.AlwaysTranslateIncomingMessages = autoTranslateIncoming;
             configuration.Save();
         }
     }

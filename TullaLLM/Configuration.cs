@@ -17,8 +17,8 @@ public class Configuration : IPluginConfiguration
 
     public TranslationConfig TranslationConfig { get; set; } = new()
     {
-        IncomingLanguage = Language.German,
-        OutgoingLanguage = Language.English,
+        IncomingLanguage = Languages.German,
+        OutgoingLanguage = Languages.English,
         OllamaUri = "http://127.0.0.1:11434",
         ModelName = "translategemma:4b"
     };

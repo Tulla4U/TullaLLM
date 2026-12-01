@@ -7,27 +7,27 @@ using TullaLLMLib.Util;
 
 namespace Translate;
 
-public class TranslationHook
+public class TranslationHook : IDisposable
 {
     private TranslationConfig config;
     private readonly IChatInteractor chatInteractor;
-    private MessageReceivedEventArgs? lastMessage ;
-    private string playerName;
+    private MessageReceivedEventArgs? lastMessage;
     private AIAgent? client;
     
-    public TranslationHook(TranslationConfig config, IChatInteractor chatInteractor, string playerName)
+    public TranslationHook(TranslationConfig config, IChatInteractor chatInteractor)
     {
         this.config = config;
         this.chatInteractor = chatInteractor;
-        this.playerName = playerName;
-        chatInteractor.OnMessageReceived += CacheLastMessage;
+        chatInteractor.OnMessageReceived += HandleMessageReceived;
     }
 
-    private void CacheLastMessage(object? sender, MessageReceivedEventArgs e)
+    private void HandleMessageReceived(object? sender, MessageReceivedEventArgs e)
     {
         if (e.Sender != playerName)
         {
             lastMessage = e;
+        lastMessage = e;
+        
         }
     }
 
@@ -38,17 +38,31 @@ public class TranslationHook
         {
             return;
         }
- 
+
+        var chatType = GetChatTypeFromCommand(message, out var trimmedMessage);
+
+
+        var language = config.OutgoingLanguage;
+
+        if (trimmedMessage.StartsWith('['))
+        {
+            var languageEndIndex = trimmedMessage.IndexOf(']');
+            language = trimmedMessage[1..languageEndIndex];
+            trimmedMessage = trimmedMessage[(language.Length + 2)..].Trim();
+            
+        }
+        
         var session = await client.CreateSessionAsync();
         var translation = 
-            await client.RunAsync($"Translate this message into {config.OutgoingLanguage.ToString()}: {message}", session);
+            await client.RunAsync($"Translate this message into {language}: {trimmedMessage}", session);
         // await chatInteractor.PrintLocalMessage("Tester", translation.Text.TrimEnd(), ChatType.Party);
-        chatInteractor.SendGameMessage(translation.Text.TrimEnd(), ChatType.Say);
+        chatInteractor.SendGameMessage(translation.Text.TrimEnd(), chatType);
     }
 
-    public async Task OnMessageReceived()
+    public async Task OnMessageReceived(MessageReceivedEventArgs? message = null)
     {
-        if (lastMessage is null)
+        var baseMessage = message ?? lastMessage;
+        if (baseMessage is null)
         {
             return;
         }
@@ -57,13 +71,28 @@ public class TranslationHook
         {
             return;
         }
-
  
         var session = await client.CreateSessionAsync();
         var translation =
             await client.RunAsync($"Translate this message into {config.IncomingLanguage.ToString()}: {lastMessage.Message}", session);
         await chatInteractor.PrintLocalMessage(lastMessage.Sender, translation.Text.TrimEnd(), ChatType.Party);
         
+        var translation = await client.RunAsync($"Translate this message into {config.IncomingLanguage.ToString()}: {baseMessage.Message}", session);
+        await chatInteractor.PrintLocalMessage(baseMessage.Sender, translation.Text.TrimEnd(), ChatType.Party);
+    }
+
+    private ChatType GetChatTypeFromCommand(string message, out string trimmedMessage)
+    {
+        trimmedMessage = message;
+        if (message[0] != '/')
+        {
+            return ChatType.Say;
+        }
+
+        var command = message[1..message.IndexOf(' ')];
+        trimmedMessage = message[(command.Length + 2)..];
+        
+        return ChatTypeExtensions.TryParseCommand(command, out var result) ? result : ChatType.Say;
     }
 
     private void CreateClient()
@@ -78,7 +107,7 @@ public class TranslationHook
                 ToolMode = ChatToolMode.None,
                 MaxOutputTokens = 10000,
                 Instructions =
-                    "You are a translator. Respond only with the translated message in the language requested. Be casual where possible, these aren't overly formal conversations. Messages must be shorter than 255 characters long.",
+                    "You are a translator. Respond only with the translated message in the language requested. Be casual where possible, these aren't overly formal conversations. Should the message be in the desired language already respond with the initial message. Messages must be shorter than 255 characters long.",
                 ResponseFormat = new ChatResponseFormatText()
             };
         var chatOptions = new ChatClientAgentOptions
@@ -92,5 +121,10 @@ public class TranslationHook
                 Uri = new Uri(config.OllamaUri)
             })
             .AsAIAgent(chatOptions);
+    }
+
+    public void Dispose()
+    {
+        chatInteractor.OnMessageReceived -= HandleMessageReceived;
     }
 }
