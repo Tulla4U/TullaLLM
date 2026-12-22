@@ -3,7 +3,7 @@
     "Author": "Tulla Ai",
     "Name": "TullaLLM",
     "InternalName": "TullaLLM",
-    "AssemblyVersion": "0.0.2",
+    "AssemblyVersion": "0.0.3",
     "Description": "Use /llm to send questions to a local LLM and do web searches, also supports looking up info on AniList and finding torrents on nyaa.si.\nUse /tl to send a translated message to say chat.",
     "Punchline": "Ask the clanker shit.",
     "ApplicableVersion": "any",
@@ -18,6 +18,6 @@
     "AcceptsFeedback": true,
     "RepoUrl": "https://github.com/Tulla4U/TullaLLM",
     "LastUpdate": 1749322771,
-    "DownloadLinkInstall": "https://github.com/Tulla4U/TullaLLM/releases/download/0.0.2/TullaLLM.zip"
+    "DownloadLinkInstall": "https://github.com/Tulla4U/TullaLLM/releases/download/0.0.3/TullaLLM.zip"
   }
 ]
