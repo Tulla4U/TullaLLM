@@ -56,20 +56,10 @@ This is the example I'm running on currently.
     "$type": "Translate.TranslationConfig, Translate",
     "ModelName": "translategemma:4b",
     "OllamaUri": "http://127.0.0.1:11434",
-    "IncomingLanguage": 0,
-    "OutgoingLanguage": 1,
+    "IncomingLanguage": "English",
+    "OutgoingLanguage": "Finnish",
     "AlwaysTranslateIncomingMessages": false
   }
 }
 ```
-Language options are (maybe I'll just change that to free text, it's a LLM in the background anyway 🤷‍♀️)
-```English = 0,
-    Finnish = 1,
-    German = 2,
-    Norwegian = 3,
-    Danish = 4,
-    French = 5,
-    Dutch = 6,
-    Polish = 7,
-    Spanish = 8,
- ```
+Languages are any string, because this shit is LLM based you can even try local dialects which kind of works sometimes.
