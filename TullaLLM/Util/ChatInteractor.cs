@@ -12,7 +12,7 @@ namespace TullaLLM.Util;
 public class ChatInteractor: IChatInteractor
 {
     public event EventHandler<MessageReceivedEventArgs>? OnMessageReceived;
-    private readonly XivChatType[] subscribedChatModes = [XivChatType.Say];
+    private readonly XivChatType[] subscribedChatModes = [XivChatType.Say, XivChatType.Party];
     
     public ChatInteractor()
     {
@@ -32,6 +32,11 @@ public class ChatInteractor: IChatInteractor
     public void SendGameMessage(string message, ChatType chatType)
     {
         Chat.SendMessage($"/{chatType.ToString()} {message}");
+    }
+
+    public string GetPlayerName()
+    {
+        return Plugin.ObjectTable?.LocalPlayer?.Name.TextValue ?? string.Empty;
     }
 
     public async Task PrintLocalMessage(string name, string message, ChatType chatType)

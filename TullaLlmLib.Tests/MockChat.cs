@@ -23,4 +23,9 @@ class MockChat : IChatInteractor
     {
         throw new NotImplementedException();
     }
+
+    public string GetPlayerName()
+    {
+        throw new NotImplementedException();
+    }
 }

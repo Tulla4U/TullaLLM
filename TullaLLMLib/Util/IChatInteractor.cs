@@ -5,6 +5,7 @@ public interface IChatInteractor
     event EventHandler<MessageReceivedEventArgs>? OnMessageReceived;
     Task PrintLocalMessage(string name, string message, ChatType chatType);
     void SendGameMessage(string message, ChatType chatType);
+    string GetPlayerName();
 }
 
 public enum ChatType

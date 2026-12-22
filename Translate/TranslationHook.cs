@@ -1,6 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
-using Microsoft.Agents.AI;
+﻿using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using OllamaSharp;
 using TullaLLMLib.Util;
@@ -23,12 +21,16 @@ public class TranslationHook : IDisposable
 
     private void HandleMessageReceived(object? sender, MessageReceivedEventArgs e)
     {
-        if (e.Sender != playerName)
+        if (e.Sender.Contains(chatInteractor.GetPlayerName()))
         {
-            lastMessage = e;
+            return;
+        }
         lastMessage = e;
         
-        }
+        // if (config.AlwaysTranslateIncomingMessages)
+        // {
+        //     OnMessageReceived(e);
+        // }
     }
 
     public async Task OnMessageSent(string message)
@@ -73,11 +75,7 @@ public class TranslationHook : IDisposable
         }
  
         var session = await client.CreateSessionAsync();
-        var translation =
-            await client.RunAsync($"Translate this message into {config.IncomingLanguage.ToString()}: {lastMessage.Message}", session);
-        await chatInteractor.PrintLocalMessage(lastMessage.Sender, translation.Text.TrimEnd(), ChatType.Party);
-        
-        var translation = await client.RunAsync($"Translate this message into {config.IncomingLanguage.ToString()}: {baseMessage.Message}", session);
+        var translation = await client.RunAsync($"Translate this message into {config.IncomingLanguage}: {baseMessage.Message}", session);
         await chatInteractor.PrintLocalMessage(baseMessage.Sender, translation.Text.TrimEnd(), ChatType.Party);
     }
 
@@ -107,7 +105,7 @@ public class TranslationHook : IDisposable
                 ToolMode = ChatToolMode.None,
                 MaxOutputTokens = 10000,
                 Instructions =
-                    "You are a translator. Respond only with the translated message in the language requested. Be casual where possible, these aren't overly formal conversations. Should the message be in the desired language already respond with the initial message. Messages must be shorter than 255 characters long.",
+                    "You are a translator. Respond only with the translated message in the language requested. Be casual where possible, these aren't overly formal conversations. Should the message be in the desired language already respond with the initial message. Messages must be shorter than 255 characters long. You can not use any special characters unique to one language.",
                 ResponseFormat = new ChatResponseFormatText()
             };
         var chatOptions = new ChatClientAgentOptions
